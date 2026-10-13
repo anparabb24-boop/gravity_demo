@@ -484,7 +484,7 @@ private:
     GLuint vbo = 0;
 };
 
-bool animationPaused = false;
+bool animationPaused = true;
 
 void keyCallback(GLFWwindow*, int key, int, int action, int) {
     if (key == GLFW_KEY_SPACE && action == GLFW_PRESS) {
@@ -503,6 +503,7 @@ int main() {
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+    glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
 
 
     GLFWwindow* window = glfwCreateWindow(width, height, "EMF2D", NULL, NULL);
@@ -543,7 +544,7 @@ int main() {
     glDeleteShader(vertexShader);
     glDeleteShader(fragmentShader);
 
-    glClearColor(0.0f, 0.1f, 0.15f, 1.0f);
+    glClearColor(0.0f, 0.0f, 0.15f, 1.0f);
 
     // One reusable dynamic buffer holds the six vertices for each arrow.
     GLuint arrowVao = 0;
@@ -559,18 +560,31 @@ int main() {
     glBindVertexArray(0);
 
     {
-    Circle circle(-2.0f, 0.0f, 1.0f, -1.0f, 0.1f, 64, width, height, pixelsPerMeter,100);
+    Circle circle(-2.0f, 0.0f, 0.0f, 0.0f, 0.1f, 64, width, height, pixelsPerMeter,100);
     Circle circle2(2.0f, 0.0f, 0.0f, 0.0f,0.1f, 64, width, height, pixelsPerMeter,-100);
     Circle circle3(0.0f, 1.0f, 0.0f, 0.0f,0.1f, 64, width, height, pixelsPerMeter,-100);
     Circle circle4(0.0f, -1.0f, 0.0f, 0.0f,0.1f, 64, width, height, pixelsPerMeter,100);
     Grid grid(0.15f, pwidth, pheight, pixelsPerMeter);
     const std::vector<const Circle*> charges{&circle, &circle2, &circle3, &circle4};
-    Grid streakSeedGrid(0.375f, pwidth, pheight, pixelsPerMeter);
-    AnimatedStreaks streaks(streakSeedGrid.getPoints(), charges,
-                            width, height, pixelsPerMeter,
-                            0.8f, 0.002f, 0.005f);
+    Grid streakSeedGrid(0.275f, pwidth, pheight, pixelsPerMeter);
+    AnimatedStreaks streaks(streakSeedGrid.getPoints(), charges, width, height, pixelsPerMeter, 0.8f, 0.002f, 0.005f);
     const Acceleration acceleration{0.0f, 0.0f};
+
+    // Animate the streaks while the window is hidden so their trails are
+    // already visible when the window first appears.
     double previousTime = glfwGetTime();
+    const double streakWarmupStart = previousTime;
+    while (glfwGetTime() - streakWarmupStart < 1.5 &&
+           !glfwWindowShouldClose(window)) {
+        const double currentTime = glfwGetTime();
+        streaks.update(static_cast<float>(currentTime - previousTime));
+        previousTime = currentTime;
+        glfwPollEvents();
+    }
+
+    animationPaused = true;
+    glfwShowWindow(window);
+    previousTime = glfwGetTime();
 
     // Keep the window open and process input until it is closed.
     while (!glfwWindowShouldClose(window)) {
