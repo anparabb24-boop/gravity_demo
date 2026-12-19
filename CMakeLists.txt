@@ -7,32 +7,21 @@ set(CMAKE_CXX_STANDARD_REQUIRED True)
 find_package(glfw3 REQUIRED)
 find_package(glm REQUIRED)
 
-add_executable(PhysicsSim
-    src/main.cpp
-    src/glad/src/glad.c
-)
+set(GLAD_SRC src/glad/src/glad.c)
+set(GLAD_INC src/glad/include)
 
+add_executable(PhysicsSim src/main.cpp ${GLAD_SRC})
+target_include_directories(PhysicsSim PRIVATE ${GLAD_INC})
+target_link_libraries(PhysicsSim PRIVATE glfw glm::glm "-framework OpenGL")
 
-target_include_directories(PhysicsSim PRIVATE src/glad/include)
-target_link_libraries(PhysicsSim glfw glm::glm "-framework OpenGL")
+add_executable(Demo demo.cpp ${GLAD_SRC})
+target_include_directories(Demo PRIVATE ${GLAD_INC})
+target_link_libraries(Demo PRIVATE glfw glm::glm "-framework OpenGL")
 
-add_executable(Demo
-    openwindow.cpp
-    src/glad/src/glad.c
-)
+add_executable(GravitySim gravity.cpp ${GLAD_SRC})
+target_include_directories(GravitySim PRIVATE ${GLAD_INC})
+target_link_libraries(GravitySim PRIVATE glfw glm::glm "-framework OpenGL")
 
-target_include_directories(Demo PRIVATE src/glad/include)
-target_link_libraries(Demo glfw glm::glm "-framework OpenGL")
-
-add_executable(Try
-    gravity.cpp
-    src/glad/src/glad.c
-)
-
-add_executable(Try
-    planet.cpp
-    src/glad/src/glad.c
-)
-
-target_include_directories(Try PRIVATE src/glad/include)
-target_link_libraries(Try glfw glm::glm "-framework OpenGL")
+add_executable(PlanetSim planet.cpp ${GLAD_SRC})
+target_include_directories(PlanetSim PRIVATE ${GLAD_INC})
+target_link_libraries(PlanetSim PRIVATE glfw glm::glm "-framework OpenGL")
