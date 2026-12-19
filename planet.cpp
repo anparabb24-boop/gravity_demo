@@ -159,7 +159,7 @@ void IntegrateRK4(std::vector<Circle>& circles, float dt, float gravitationalCon
 
 int main() {
     const float t = 50.0f; // simulation time in seconds
-    const int circleResolution = 10;
+    const int circleResolution = 50;
     const float circleRadius = 15.0f;
     const float G = 1.0f; // Simulation-scaled gravitational constant.
     const glm::vec3 circleColor(1.0f, 1.0f, 1.0f);
